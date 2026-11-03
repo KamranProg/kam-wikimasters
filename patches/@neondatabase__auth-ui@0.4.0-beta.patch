@@ -1,0 +1,46 @@
+diff --git a/dist/index.mjs b/dist/index.mjs
+index 47473a86ff6c05d311558097475e3a93ff798300..f4cabf601cca25ed7b03acad4d93f4cc5524d86c 100644
+--- a/dist/index.mjs
++++ b/dist/index.mjs
+@@ -13722,22 +13722,16 @@ function SignInForm({ className, classNames, isSubmitting, localization, redirec
+ 					control: form.control,
+ 					name: "password",
+ 					render: ({ field }) => /* @__PURE__ */ jsxs(FormItem, { children: [
+-						/* @__PURE__ */ jsxs("div", {
+-							className: "flex items-center justify-between",
+-							children: [/* @__PURE__ */ jsx(FormLabel, {
+-								className: classNames == null ? void 0 : classNames.label,
+-								children: localization.PASSWORD
+-							}), (credentials == null ? void 0 : credentials.forgotPassword) && /* @__PURE__ */ jsx(Link, {
+-								className: cn$1("text-sm hover:underline", classNames == null ? void 0 : classNames.forgotPasswordLink),
+-								href: `${basePath}/${viewPaths.FORGOT_PASSWORD}${isHydrated ? window.location.search : ""}`,
+-								children: localization.FORGOT_PASSWORD_LINK
+-							})]
++						/* @__PURE__ */ jsx(FormLabel, {
++							className: classNames == null ? void 0 : classNames.label,
++							children: localization.PASSWORD
+ 						}),
+ 						/* @__PURE__ */ jsx(FormControl, { children: /* @__PURE__ */ jsx(PasswordInput, {
+ 							autoComplete: "current-password",
+ 							className: classNames == null ? void 0 : classNames.input,
+ 							placeholder: localization.PASSWORD_PLACEHOLDER,
+ 							disabled: isSubmitting,
++							enableToggle: true,
+ 							...field
+ 						}) }),
+ 						/* @__PURE__ */ jsx(FormMessage, { className: classNames == null ? void 0 : classNames.error })
+@@ -13755,6 +13749,14 @@ function SignInForm({ className, classNames, isSubmitting, localization, redirec
+ 						}) }), /* @__PURE__ */ jsx(FormLabel, { children: localization.REMEMBER_ME })]
+ 					})
+ 				}),
++				(credentials == null ? void 0 : credentials.forgotPassword) && /* @__PURE__ */ jsx("div", {
++					className: "-mt-3 flex justify-end",
++					children: /* @__PURE__ */ jsx(Link, {
++						className: cn$1("text-sm hover:underline", classNames == null ? void 0 : classNames.forgotPasswordLink),
++						href: `${basePath}/${viewPaths.FORGOT_PASSWORD}${isHydrated ? window.location.search : ""}`,
++						children: localization.FORGOT_PASSWORD_LINK
++					})
++				}),
+ 				/* @__PURE__ */ jsx(Captcha, {
+ 					ref: captchaRef,
+ 					localization,

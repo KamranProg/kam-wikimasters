@@ -6,6 +6,8 @@ catalog:
   vite-plus: 1.4.0
 overrides:
   vite@*: "catalog:"
+patchedDependencies:
+  "@neondatabase/auth-ui@0.4.0-beta": patches/@neondatabase__auth-ui@0.4.0-beta.patch
 peerDependencyRules:
   allowAny:
     - vite
