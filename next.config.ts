@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // Old custom auth routes now live under AuthView's /auth/[path].
+  async redirects() {
+    return [
+      { source: "/signin", destination: "/auth/sign-in", permanent: true },
+      { source: "/signup", destination: "/auth/sign-up", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

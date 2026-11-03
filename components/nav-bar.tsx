@@ -1,10 +1,6 @@
 import Link from "next/link";
-import {
-  NavigationMenu,
-  NavigationMenuList,
-  NavigationMenuItem,
-} from "@/components/ui/navigation-menu";
-import { Button } from "@/components/ui/button";
+import { NavigationMenu, NavigationMenuList } from "@/components/ui/navigation-menu";
+import { NavAuth } from "@/components/nav-auth";
 
 export function NavBar() {
   return (
@@ -17,16 +13,7 @@ export function NavBar() {
         </div>
         <NavigationMenu>
           <NavigationMenuList className="flex items-center gap-2">
-            <NavigationMenuItem>
-              <Button asChild variant="outline">
-                <Link href="/signin">Sign In</Link>
-              </Button>
-            </NavigationMenuItem>
-            <NavigationMenuItem>
-              <Button asChild>
-                <Link href="/signup">Sign Up</Link>
-              </Button>
-            </NavigationMenuItem>
+            <NavAuth />
           </NavigationMenuList>
         </NavigationMenu>
       </div>
