@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "check": "vp lint --fix && pnpm typecheck",
     "prepare": "vp config"
   },
   "dependencies": {
