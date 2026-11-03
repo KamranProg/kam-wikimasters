@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import WikiArticleViewer from "@/components/wiki-article-viewer";
 
 interface ViewArticlePageProps {
@@ -6,7 +7,16 @@ interface ViewArticlePageProps {
   }>;
 }
 
-export default async function ViewArticlePage({ params }: ViewArticlePageProps) {
+// The shell renders instantly; the part that reads URL params streams in.
+export default function ViewArticlePage({ params }: ViewArticlePageProps) {
+  return (
+    <Suspense>
+      <ArticleForId params={params} />
+    </Suspense>
+  );
+}
+
+async function ArticleForId({ params }: ViewArticlePageProps) {
   const { id } = await params;
 
   // Mock permission check - in a real app, this would come from auth/user context
