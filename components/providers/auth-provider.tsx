@@ -4,6 +4,7 @@ import { NeonAuthUIProvider } from "@neondatabase/auth/react/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { ThemeSync } from "@/components/providers/theme-sync";
 import { authClient } from "@/lib/auth-client";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -19,6 +20,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       Link={Link}
       defaultTheme="light"
     >
+      <ThemeSync />
       {children}
     </NeonAuthUIProvider>
   );
