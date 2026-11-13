@@ -1,4 +1,8 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
+
+import { auth } from "@/lib/auth";
 import WikiArticleViewer from "@/components/wiki-article-viewer";
 
 interface ViewArticlePageProps {
@@ -17,6 +21,14 @@ export default function ViewArticlePage({ params }: ViewArticlePageProps) {
 }
 
 async function ArticleForId({ params }: ViewArticlePageProps) {
+  // Opt into request-time rendering: the session is read from cookies.
+  await connection();
+  const { data: session } = await auth.getSession();
+
+  if (!session?.user) {
+    redirect("/auth/sign-in");
+  }
+
   const { id } = await params;
 
   // Mock permission check - in a real app, this would come from auth/user context
