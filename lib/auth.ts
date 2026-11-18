@@ -2,16 +2,11 @@ import "server-only";
 
 import { createNeonAuth } from "@neondatabase/auth/next/server";
 
-const baseUrl = process.env.NEON_AUTH_BASE_URL;
-const cookieSecret = process.env.NEON_AUTH_COOKIE_SECRET;
-
-if (!baseUrl || !cookieSecret) {
-  throw new Error("Missing Neon Auth environment variables");
-}
+import { env } from "@/env";
 
 export const auth = createNeonAuth({
-  baseUrl,
+  baseUrl: env.NEON_AUTH_BASE_URL,
   cookies: {
-    secret: cookieSecret,
+    secret: env.NEON_AUTH_COOKIE_SECRET,
   },
 });
