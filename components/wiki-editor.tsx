@@ -2,24 +2,22 @@
 
 import MDEditor from "@uiw/react-md-editor";
 import { Upload, X } from "lucide-react";
+import { useRouter } from "next/navigation";
 import type React from "react";
 import { useState } from "react";
+import { createArticle, updateArticle } from "@/app/actions/articles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { createArticleSchema } from "@/lib/schemas/article";
 
 interface WikiEditorProps {
   initialTitle?: string;
   initialContent?: string;
+  initialPublished?: boolean;
   isEditing?: boolean;
   articleId?: string;
-}
-
-interface FormData {
-  title: string;
-  content: string;
-  files: File[];
 }
 
 interface FormErrors {
@@ -30,29 +28,35 @@ interface FormErrors {
 export default function WikiEditor({
   initialTitle = "",
   initialContent = "",
+  initialPublished = true,
   isEditing = false,
   articleId,
 }: WikiEditorProps) {
+  const router = useRouter();
   const [title, setTitle] = useState(initialTitle);
   const [content, setContent] = useState(initialContent);
+  const [published, setPublished] = useState(initialPublished);
   const [files, setFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Validate form
+  // Same schema the server action enforces, so messages match.
   const validateForm = (): boolean => {
+    const result = createArticleSchema.safeParse({ title, content, published });
     const newErrors: FormErrors = {};
 
-    if (!title.trim()) {
-      newErrors.title = "Title is required";
-    }
-
-    if (!content.trim()) {
-      newErrors.content = "Content is required";
+    if (!result.success) {
+      for (const issue of result.error.issues) {
+        const field = issue.path[0];
+        if ((field === "title" || field === "content") && !newErrors[field]) {
+          newErrors[field] = issue.message;
+        }
+      }
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return result.success;
   };
 
   // Handle file upload
@@ -78,40 +82,33 @@ export default function WikiEditor({
     }
 
     setIsSubmitting(true);
+    setSubmitError(null);
 
-    const formData: FormData = {
-      title: title.trim(),
-      content: content.trim(),
-      files,
-    };
+    // Attachments are not sent yet: image upload is still a stub.
+    const values = { title, content, published };
 
-    // Log the form data (as requested - no actual API calls)
-    console.log("Form submitted:", {
-      action: isEditing ? "edit" : "create",
-      articleId: isEditing ? articleId : undefined,
-      data: formData,
-    });
-
-    // Simulate API call delay
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    setIsSubmitting(false);
-
-    // In a real app, you would navigate after successful submission
-    alert(
-      `Article ${isEditing ? "updated" : "created"} successfully! Check console for form data.`,
-    );
+    try {
+      if (isEditing && articleId) {
+        await updateArticle(articleId, values);
+        router.push(`/wiki/${articleId}`);
+      } else {
+        const created = await createArticle(values);
+        router.push(`/wiki/${created.id}`);
+      }
+      // Stay in the "saving" state until the navigation completes.
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : "Could not save the article");
+      setIsSubmitting(false);
+    }
   };
 
   // Handle cancel
   const handleCancel = () => {
-    // In a real app, you would navigate back
     const shouldLeave = window.confirm(
       "Are you sure you want to cancel? Any unsaved changes will be lost.",
     );
     if (shouldLeave) {
-      console.log("User cancelled editing");
-      // navigation logic would go here
+      router.back();
     }
   };
 
@@ -238,18 +235,37 @@ export default function WikiEditor({
         {/* Action Buttons */}
         <Card>
           <CardContent className="pt-6">
-            <div className="flex justify-end space-x-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={handleCancel}
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSubmitting} className="min-w-[100px]">
-                {isSubmitting ? "Saving..." : "Save Article"}
-              </Button>
+            {submitError && (
+              <p role="alert" className="mb-4 text-sm text-destructive">
+                {submitError}
+              </p>
+            )}
+            <div className="flex items-center justify-between space-x-4">
+              <div className="flex items-center space-x-2">
+                <input
+                  id="published"
+                  type="checkbox"
+                  checked={published}
+                  onChange={(e) => setPublished(e.target.checked)}
+                  className="h-4 w-4"
+                />
+                <Label htmlFor="published" className="text-sm">
+                  Published (uncheck to save as a draft only you can see)
+                </Label>
+              </div>
+              <div className="flex space-x-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleCancel}
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isSubmitting} className="min-w-[100px]">
+                  {isSubmitting ? "Saving..." : "Save Article"}
+                </Button>
+              </div>
             </div>
           </CardContent>
         </Card>

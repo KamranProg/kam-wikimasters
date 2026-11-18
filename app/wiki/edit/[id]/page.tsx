@@ -1,26 +1,28 @@
 import { Suspense } from "react";
+import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
-import { redirect } from "next/navigation";
 
+import WikiEditor from "@/components/wiki-editor";
 import { auth } from "@/lib/auth";
-import WikiArticleViewer from "@/components/wiki-article-viewer";
+import { getArticleById } from "@/lib/db/articles";
+import { canEditArticle, getViewerProfile } from "@/lib/viewer";
 
-interface ViewArticlePageProps {
+interface EditArticlePageProps {
   params: Promise<{
     id: string;
   }>;
 }
 
 // The shell renders instantly; the part that reads URL params streams in.
-export default function ViewArticlePage({ params }: ViewArticlePageProps) {
+export default function EditArticlePage({ params }: EditArticlePageProps) {
   return (
     <Suspense>
-      <ArticleForId params={params} />
+      <EditorForId params={params} />
     </Suspense>
   );
 }
 
-async function ArticleForId({ params }: ViewArticlePageProps) {
+async function EditorForId({ params }: EditArticlePageProps) {
   // Opt into request-time rendering: the session is read from cookies.
   await connection();
   const { data: session } = await auth.getSession();
@@ -30,101 +32,21 @@ async function ArticleForId({ params }: ViewArticlePageProps) {
   }
 
   const { id } = await params;
+  const [article, viewer] = await Promise.all([getArticleById(id), getViewerProfile()]);
 
-  // Mock permission check - in a real app, this would come from auth/user context
-  const canEdit = true; // Set to true for demonstration
+  // Only the author may open the editor. Everyone else gets a 404, same as a missing id.
+  // (updateArticle re-checks ownership in SQL, so this is about UX, not security.)
+  if (!article || !canEditArticle(article, viewer)) {
+    notFound();
+  }
 
-  // Mock article data - in a real app, this would be fetched from an API
-  const mockArticle = {
-    id: +id,
-    title: "Welcome to WikiFlow",
-    content: `# Getting Started with WikiFlow
-
-Welcome to your personal wiki system! This is a comprehensive guide to help you understand how to use WikiFlow effectively.
-
-## What is WikiFlow?
-
-WikiFlow is a modern, user-friendly wiki system built with **Next.js** and **TypeScript**. It allows you to create, edit, and organize your knowledge in a clean, accessible format.
-
-### Key Features
-
-- **Markdown Support**: Write content using familiar Markdown syntax
-- **Real-time Preview**: See your changes as you type
-- **File Attachments**: Upload images and documents
-- **Responsive Design**: Works perfectly on desktop and mobile
-- **Search Functionality**: Find your content quickly
-
-## Getting Started
-
-### Creating Your First Article
-
-1. Click the **"New Article"** button
-2. Enter a descriptive title
-3. Write your content using Markdown
-4. Optionally attach files or images
-5. Click **"Save Article"** to publish
-
-### Markdown Basics
-
-Here are some common Markdown elements you can use:
-
-**Bold text** and *italic text*
-
-- Bullet points
-- Work great for lists
-- Easy to read
-
-1. Numbered lists
-2. Are also supported
-3. Perfect for step-by-step guides
-
-> Blockquotes are perfect for highlighting important information or quotes from other sources.
-
-### Code Examples
-
-You can include inline \`code\` or code blocks:
-
-\`\`\`javascript
-function welcomeMessage() {
-  console.log("Welcome to WikiFlow!");
-  return "Happy writing!";
-}
-\`\`\`
-
-### Links and References
-
-You can easily create [links to other pages](https://example.com) or reference other articles in your wiki.
-
-## Advanced Features
-
-### Tables
-
-| Feature | Description | Status |
-|---------|-------------|--------|
-| Markdown Editor | Rich text editing | ✅ Available |
-| File Upload | Attach documents | ✅ Available |
-| Search | Find content quickly | 🚧 Coming Soon |
-
-### Images
-
-Images can be embedded directly in your articles and will be displayed beautifully within the content.
-
-## Tips for Success
-
-1. **Use descriptive titles** - Make it easy to find your articles later
-2. **Organize with headers** - Break up long content into sections
-3. **Link related articles** - Create connections between your knowledge
-4. **Regular updates** - Keep your information current and relevant
-
-## Need Help?
-
-If you encounter any issues or have questions about using WikiFlow, don't hesitate to reach out to our support team or check the documentation.
-
-Happy writing! 🚀`,
-    author: "Admin User",
-    createdAt: "2024-01-15",
-    imageUrl: "/placeholder-image.svg", // Using SVG placeholder for demonstration
-  };
-
-  return <WikiArticleViewer article={mockArticle} canEdit={canEdit} />;
+  return (
+    <WikiEditor
+      isEditing
+      articleId={String(article.id)}
+      initialTitle={article.title}
+      initialContent={article.content}
+      initialPublished={article.published}
+    />
+  );
 }

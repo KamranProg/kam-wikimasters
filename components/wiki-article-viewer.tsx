@@ -16,6 +16,7 @@ interface ViewerArticle {
   content: string;
   createdAt: string;
   imageUrl?: string | null;
+  published?: boolean;
 }
 
 interface WikiArticleViewerProps {
@@ -64,6 +65,7 @@ export default function WikiArticleViewer({ article, canEdit = false }: WikiArti
             </div>
             <div className="flex items-center">
               <Badge variant="secondary">Article</Badge>
+              {article.published === false && <Badge variant="outline">Draft</Badge>}
             </div>
           </div>
         </div>
