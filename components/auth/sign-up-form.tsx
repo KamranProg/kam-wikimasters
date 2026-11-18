@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { Loader2 } from "lucide-react";
 
+import { ensureProfile } from "@/app/actions/profile";
 import { AuthShell, FormAlert } from "@/components/auth/auth-shell";
 import { FormField } from "@/components/auth/form-field";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,8 @@ export function SignUpForm() {
         }
         // A token means a session was created; otherwise the email must be verified first.
         if (data && "token" in data && data.token) {
+          // Best-effort: never blocks sign-up (the article actions create it lazily too).
+          await ensureProfile().catch(() => undefined);
           router.replace("/");
           router.refresh();
         } else {

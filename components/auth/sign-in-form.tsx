@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "@tanstack/react-form";
 import { Loader2 } from "lucide-react";
 
+import { ensureProfile } from "@/app/actions/profile";
 import { AuthShell, FormAlert } from "@/components/auth/auth-shell";
 import { FormField } from "@/components/auth/form-field";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,8 @@ export function SignInForm({ notice }: { notice?: string }) {
           formApi.resetField("password");
           return;
         }
+        // Best-effort: never blocks sign-in (the article actions create it lazily too).
+        await ensureProfile().catch(() => undefined);
         router.replace("/");
         router.refresh();
       } catch (e) {
