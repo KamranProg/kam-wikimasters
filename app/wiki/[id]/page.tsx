@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -10,6 +11,18 @@ interface ViewArticlePageProps {
   params: Promise<{
     id: string;
   }>;
+}
+
+// Same visibility rule as the page: a draft's title never reaches anyone but its author.
+export async function generateMetadata({ params }: ViewArticlePageProps): Promise<Metadata> {
+  await connection();
+  const { id } = await params;
+  const [article, viewer] = await Promise.all([getArticleById(id), getViewerProfile()]);
+
+  if (!article || !canViewArticle(article, viewer)) {
+    return { title: "Article not found" };
+  }
+  return { title: article.title };
 }
 
 // The shell renders instantly; the part that reads URL params streams in.

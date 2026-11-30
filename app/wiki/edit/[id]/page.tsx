@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -12,6 +13,8 @@ interface EditArticlePageProps {
     id: string;
   }>;
 }
+
+export const metadata: Metadata = { title: "Edit article" };
 
 // The shell renders instantly; the part that reads URL params streams in.
 export default function EditArticlePage({ params }: EditArticlePageProps) {

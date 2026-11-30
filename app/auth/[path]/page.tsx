@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AuthView } from "@neondatabase/auth/react/ui";
@@ -14,7 +15,19 @@ export function generateStaticParams() {
   return paths.map((path) => ({ path }));
 }
 
+const titles: Record<string, string> = {
+  [authViewPaths.SIGN_IN]: "Sign In",
+  [authViewPaths.SIGN_UP]: "Sign Up",
+  [authViewPaths.FORGOT_PASSWORD]: "Forgot password",
+  [authViewPaths.RESET_PASSWORD]: "Reset password",
+};
+
 type Params = Promise<{ path: string }>;
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { path } = await params;
+  return { title: titles[path] ?? "Account access" };
+}
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

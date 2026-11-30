@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { AccountView } from "@neondatabase/auth/react/ui";
@@ -8,6 +9,8 @@ const paths: string[] = Object.values(accountViewPaths);
 export function generateStaticParams() {
   return paths.map((path) => ({ path }));
 }
+
+export const metadata: Metadata = { title: "Account" };
 
 type Params = Promise<{ path: string }>;
 
