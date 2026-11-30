@@ -25,7 +25,9 @@ export function WikiCard({ title, author, date, summary, href }: WikiCardProps) 
           <span>•</span>
           <span>{date}</span>
         </div>
-        <CardTitle className="text-lg">{title}</CardTitle>
+        <CardTitle className="text-lg">
+          <h2>{title}</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent className="py-0">
         <CardDescription>{summary}</CardDescription>
